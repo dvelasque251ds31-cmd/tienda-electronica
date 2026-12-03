@@ -1,61 +1,49 @@
 @extends('layouts.app')
 
-@section('titulo', 'Detalle de categoría')
+@section('titulo', $product->name)
 
 @section('contenido')
     <hgroup>
-        <h1>{{ $category->name }}</h1>
-        <p>Slug: <code>{{ $category->slug }}</code> ·
-           Estado: <strong>{{ $category->is_active ? 'Activa' : 'Inactiva' }}</strong></p>
+        <h1>{{ $product->name }}</h1>
+        <p>
+            SKU: <code>{{ $product->sku }}</code> ·
+            Categoría: <strong>{{ $product->category?->name ?? '—' }}</strong> ·
+            Marca: <strong>{{ $product->brand?->name ?? '—' }}</strong> ·
+            <x-estado :activo="$product->is_active" />
+        </p>
     </hgroup>
 
     <article>
-        <p><strong>Descripción:</strong> {{ $category->description ?: 'Sin descripción registrada.' }}</p>
-        <p><strong>Total de productos asociados:</strong> {{ $category->products_count }}</p>
-    </article>
+        <div class="grid">
+            <div>
+                <p><strong>Precio de compra:</strong> S/ {{ number_format($product->purchase_price, 2) }}</p>
+                <p><strong>Precio de venta:</strong> S/ {{ number_format($product->sale_price, 2) }}</p>
+            </div>
+            <div>
+                <p><strong>Stock actual:</strong> {{ $product->stock }} unidades</p>
+                <p><strong>Stock mínimo:</strong> {{ $product->min_stock ?? 5 }} unidades</p>
+            </div>
+        </div>
 
-    <h2>Productos en esta categoría</h2>
-    @if ($productos->isEmpty())
-        <p>Aún no hay productos registrados en esta categoría.</p>
-    @else
-        <table>
-            <thead>
-                <tr>
-                    <th>SKU</th>
-                    <th>Producto</th>
-                    <th>Marca</th>
-                    <th>Precio venta</th>
-                    <th>Stock</th>
-                </tr>
-            </thead>
-            <tbody>
-                @foreach ($productos as $producto)
-                    <tr>
-                        <td><code>{{ $producto->sku }}</code></td>
-                        <td>{{ $producto->name }}</td>
-                        <td>{{ $producto->brand?->name ?? '—' }}</td>
-                        <td>S/ {{ number_format($producto->sale_price, 2) }}</td>
-                        <td>{{ $producto->stock }}</td>
-                    </tr>
-                @endforeach
-            </tbody>
-        </table>
-    @endif
+        @if ($product->description)
+            <hr>
+            <p><strong>Descripción:</strong> {{ $product->description }}</p>
+        @endif
+    </article>
 
     <div class="acciones">
         @if (auth()->user()->tieneRol('administrador'))
-            <a href="{{ route('categorias.edit', $category) }}" role="button">Editar</a>
+            <a href="{{ route('productos.edit', $product) }}" role="button">Editar</a>
 
-            @if ($category->products_count === 0)
-                <form method="POST" action="{{ route('categorias.destroy', $category) }}"
-                      onsubmit="return confirm('¿Eliminar esta categoría vacía?')">
-                    @csrf
-                    @method('DELETE')
-                    <button type="submit" class="secondary">Eliminar</button>
-                </form>
-            @endif
+            <form method="POST" action="{{ route('productos.estado', $product) }}">
+                @csrf
+                @method('PATCH')
+                <button type="submit" class="secondary">
+                    {{ $product->is_active ? 'Desactivar producto' : 'Activar producto' }}
+                </button>
+            </form>
         @endif
 
-        <a href="{{ route('categorias.index') }}">Volver al listado</a>
+        <a href="{{ route('productos.index') }}">Volver al catálogo</a>
     </div>
 @endsection
