@@ -6,6 +6,13 @@
     <title>@yield('titulo', 'Tienda Electrónica') — Inventario y Ventas</title>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@picocss/pico@2/css/pico.min.css">
     <style>
+        nav form {
+            margin: 0;
+        }
+        nav button {
+            margin: 0;
+            padding: 0.35rem 0.9rem;
+        }
         .acciones {
             display: flex;
             gap: 0.75rem;
@@ -21,6 +28,13 @@
             border-radius: 0.5rem;
             background-color: #166534;
             color: #dcfce7;
+            margin-bottom: 1.25rem;
+        }
+        .alerta-error {
+            padding: 0.85rem 1rem;
+            border-radius: 0.5rem;
+            background-color: #7f1d1d;
+            color: #fee2e2;
             margin-bottom: 1.25rem;
         }
         .error-campo {
@@ -53,25 +67,43 @@
             <ul>
                 <li><strong>Tienda Electrónica</strong></li>
             </ul>
-            <ul>
-                <li><a href="{{ route('inicio') }}">Inicio</a></li>
-                <li><a href="{{ route('categorias.index') }}">Categorías</a></li>
-                <li><a href="#">Marcas</a></li>
-                <li><a href="{{ route('productos.index') }}">Productos</a></li>
-                <li><a href="#">Ventas</a></li>
-            </ul>
+
+            @auth
+                <ul>
+                    <li><a href="{{ route('inicio') }}">Inicio</a></li>
+                    <li><a href="{{ route('categorias.index') }}">Categorías</a></li>
+                    <li><a href="#">Marcas</a></li>
+                    <li><a href="{{ route('productos.index') }}">Productos</a></li>
+                    <li><a href="#">Ventas</a></li>
+                </ul>
+                <ul>
+                    <li>
+                        <small>{{ auth()->user()->name }} · {{ auth()->user()->nombreRol() }}</small>
+                    </li>
+                    <li>
+                        <form method="POST" action="{{ route('logout') }}">
+                            @csrf
+                            <button type="submit" class="secondary outline">Salir</button>
+                        </form>
+                    </li>
+                </ul>
+            @endauth
         </nav>
     </header>
 
     <main class="container">
         @if (session('ok'))
-            <div class="alerta-ok">{{ session('ok') }}</div>
+            <div class="alerta-ok" role="status">{{ session('ok') }}</div>
+        @endif
+        @if (session('error'))
+            <div class="alerta-error" role="alert">{{ session('error') }}</div>
         @endif
 
         @yield('contenido')
     </main>
 
     <footer class="container">
+        <hr>
         <small>DSI406 · Tecnología Backend · Tienda Electrónica</small>
     </footer>
 </body>
