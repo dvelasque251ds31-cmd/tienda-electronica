@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\StoreCategoryRequest;
+use App\Http\Requests\UpdateCategoryRequest;
 use App\Models\Category;
 use Illuminate\Http\Request;
 
@@ -45,21 +46,40 @@ class CategoryController extends Controller
 
     public function show(Category $category)
     {
-        //
+        $productos = $category->products()
+            ->with('brand')
+            ->orderBy('name')
+            ->take(10)
+            ->get();
+
+        return view('categorias.show', [
+            'category'  => $category->loadCount('products'),
+            'productos' => $productos,
+        ]);
     }
 
     public function edit(Category $category)
     {
-        //
+        return view('categorias.edit', compact('category'));
     }
 
-    public function update(Request $request, Category $category)
+    public function update(UpdateCategoryRequest $request, Category $category)
     {
-        //
+        $category->update($request->validated());
+
+        return redirect()->route('categorias.show', $category)
+            ->with('ok', 'Categoría actualizada correctamente.');
     }
 
     public function destroy(Category $category)
     {
-        //
+        if ($category->products()->exists()) {
+            return back()->with('ok', 'No se puede eliminar: esta categoría tiene productos asociados.');
+        }
+
+        $category->delete();
+
+        return redirect()->route('categorias.index')
+            ->with('ok', 'Categoría eliminada correctamente.');
     }
 }
