@@ -12,6 +12,11 @@ class User extends Authenticatable
 {
     use HasApiTokens, HasFactory, Notifiable;
 
+    public const ROLES = [
+        'administrador' => 'Administrador',
+        'vendedor'      => 'Vendedor',
+    ];
+
     protected $fillable = [
         'name',
         'email',
@@ -35,6 +40,16 @@ class User extends Authenticatable
     public function sales(): HasMany
     {
         return $this->hasMany(Sale::class);
+    }
+
+    public function tieneRol(string ...$roles): bool
+    {
+        return in_array($this->rol, $roles, true);
+    }
+
+    public function nombreRol(): string
+    {
+        return self::ROLES[$this->rol] ?? 'Sin rol';
     }
 
     public function esAdministrador(): bool
