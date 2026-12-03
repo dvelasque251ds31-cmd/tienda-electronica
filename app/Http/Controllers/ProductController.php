@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\StoreProductRequest;
+use App\Http\Requests\UpdateProductRequest;
 use App\Models\Brand;
 use App\Models\Category;
 use App\Models\Product;
@@ -62,17 +63,33 @@ class ProductController extends Controller
 
     public function show(Product $product)
     {
-        //
+        $ultimasVentas = $product->saleDetails()
+            ->with('sale')
+            ->latest()
+            ->take(10)
+            ->get();
+
+        return view('productos.show', [
+            'product'       => $product->load(['category', 'brand']),
+            'ultimasVentas' => $ultimasVentas,
+        ]);
     }
 
     public function edit(Product $product)
     {
-        //
+        return view('productos.edit', [
+            'product'    => $product,
+            'categorias' => Category::orderBy('name')->get(),
+            'marcas'     => Brand::orderBy('name')->get(),
+        ]);
     }
 
-    public function update(Request $request, Product $product)
+    public function update(UpdateProductRequest $request, Product $product)
     {
-        //
+        $product->update($request->validated());
+
+        return redirect()->route('productos.show', $product)
+            ->with('ok', 'Datos del producto actualizados.');
     }
 
     public function cambiarEstado(Product $product)
