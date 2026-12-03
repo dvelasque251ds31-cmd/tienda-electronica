@@ -1,59 +1,41 @@
 @extends('layouts.app')
 
-@section('titulo', 'Ficha de producto')
+@section('titulo', 'Detalle de categoría')
 
 @section('contenido')
     <hgroup>
-        <h1>{{ $product->name }}</h1>
-        <p>SKU: <code>{{ $product->sku }}</code> ·
-           {{ $product->category->name }} · {{ $product->brand->name }} ·
-           <x-estado :activo="$product->is_active" /></p>
+        <h1>{{ $category->name }}</h1>
+        <p>Slug: <code>{{ $category->slug }}</code> ·
+           Estado: <strong>{{ $category->is_active ? 'Activa' : 'Inactiva' }}</strong></p>
     </hgroup>
 
     <article>
-        <div class="grid">
-            <div>
-                <p><strong>Modelo:</strong> {{ $product->model ?: 'No especificado' }}</p>
-                <p><strong>Precio de compra:</strong> S/ {{ number_format($product->purchase_price, 2) }}</p>
-                <p><strong>Precio de venta:</strong> S/ {{ number_format($product->sale_price, 2) }}</p>
-            </div>
-            <div>
-                <p><strong>Stock actual:</strong> {{ $product->stock }} unidades
-                   @if ($product->stock <= $product->min_stock)
-                       <small style="color: #f87171;">(Alerta: stock mínimo {{ $product->min_stock }})</small>
-                   @endif
-                </p>
-                <p><strong>Stock mínimo:</strong> {{ $product->min_stock }} unidades</p>
-                <p><strong>Garantía:</strong> {{ \App\Models\Product::GARANTIAS[$product->warranty_months] ?? ($product->warranty_months . ' meses') }}</p>
-            </div>
-        </div>
-        @if ($product->description)
-            <p><strong>Descripción:</strong> {{ $product->description }}</p>
-        @endif
+        <p><strong>Descripción:</strong> {{ $category->description ?: 'Sin descripción registrada.' }}</p>
+        <p><strong>Total de productos asociados:</strong> {{ $category->products_count }}</p>
     </article>
 
-    <h2>Últimas ventas registradas</h2>
-    @if ($ultimasVentas->isEmpty())
-        <p>Este producto aún no tiene movimientos de venta registrados.</p>
+    <h2>Productos en esta categoría</h2>
+    @if ($productos->isEmpty())
+        <p>Aún no hay productos registrados en esta categoría.</p>
     @else
         <table>
             <thead>
                 <tr>
-                    <th>Comprobante</th>
-                    <th>Fecha</th>
-                    <th>Cliente</th>
-                    <th>Cantidad</th>
-                    <th>Subtotal</th>
+                    <th>SKU</th>
+                    <th>Producto</th>
+                    <th>Marca</th>
+                    <th>Precio venta</th>
+                    <th>Stock</th>
                 </tr>
             </thead>
             <tbody>
-                @foreach ($ultimasVentas as $detalle)
+                @foreach ($productos as $producto)
                     <tr>
-                        <td><code>{{ $detalle->sale->invoice_number }}</code></td>
-                        <td>{{ $detalle->created_at->format('d/m/Y H:i') }}</td>
-                        <td>{{ $detalle->sale->customer_name }}</td>
-                        <td>{{ $detalle->quantity }}</td>
-                        <td>S/ {{ number_format($detalle->subtotal, 2) }}</td>
+                        <td><code>{{ $producto->sku }}</code></td>
+                        <td>{{ $producto->name }}</td>
+                        <td>{{ $producto->brand?->name ?? '—' }}</td>
+                        <td>S/ {{ number_format($producto->sale_price, 2) }}</td>
+                        <td>{{ $producto->stock }}</td>
                     </tr>
                 @endforeach
             </tbody>
@@ -61,17 +43,19 @@
     @endif
 
     <div class="acciones">
-        <a href="{{ route('productos.edit', $product) }}" role="button">Editar</a>
+        @if (auth()->user()->tieneRol('administrador'))
+            <a href="{{ route('categorias.edit', $category) }}" role="button">Editar</a>
 
-        <form method="POST" action="{{ route('productos.estado', $product) }}"
-              onsubmit="return confirm('¿Cambiar el estado de disponibilidad de este producto?')">
-            @csrf
-            @method('PATCH')
-            <button type="submit" class="secondary">
-                {{ $product->is_active ? 'Desactivar' : 'Activar' }}
-            </button>
-        </form>
+            @if ($category->products_count === 0)
+                <form method="POST" action="{{ route('categorias.destroy', $category) }}"
+                      onsubmit="return confirm('¿Eliminar esta categoría vacía?')">
+                    @csrf
+                    @method('DELETE')
+                    <button type="submit" class="secondary">Eliminar</button>
+                </form>
+            @endif
+        @endif
 
-        <a href="{{ route('productos.index') }}">Volver al catálogo</a>
+        <a href="{{ route('categorias.index') }}">Volver al listado</a>
     </div>
 @endsection

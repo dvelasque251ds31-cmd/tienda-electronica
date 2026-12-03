@@ -16,9 +16,11 @@
         </div>
     </form>
 
-    <p>
-        <a href="{{ route('categorias.create') }}" role="button">+ Nueva categoría</a>
-    </p>
+    @if (auth()->user()->tieneRol('administrador'))
+        <p>
+            <a href="{{ route('categorias.create') }}" role="button">+ Nueva categoría</a>
+        </p>
+    @endif
 
     @if ($categorias->isEmpty())
         <p>No se encontraron categorías con ese criterio.</p>

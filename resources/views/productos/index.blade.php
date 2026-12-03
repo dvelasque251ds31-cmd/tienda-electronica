@@ -41,9 +41,11 @@
         </div>
     </form>
 
-    <p>
-        <a href="{{ route('productos.create') }}" role="button">+ Registrar producto</a>
-    </p>
+    @if (auth()->user()->tieneRol('administrador'))
+        <p>
+            <a href="{{ route('productos.create') }}" role="button">+ Registrar producto</a>
+        </p>
+    @endif
 
     @if ($productos->isEmpty())
         <p>No se encontraron productos con esos filtros.</p>

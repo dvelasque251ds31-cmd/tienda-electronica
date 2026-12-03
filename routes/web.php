@@ -20,13 +20,26 @@ Route::middleware('auth')->group(function () {
     Route::post('/logout', [SesionController::class, 'destroy'])
         ->name('logout');
 
+    // Solo administrador: gestión de categorías y administración de productos
+    Route::middleware('rol:administrador')->group(function () {
+        Route::resource('categorias', CategoryController::class)
+            ->parameters(['categorias' => 'category'])
+            ->except(['index', 'show']);
+
+        Route::resource('productos', ProductController::class)
+            ->parameters(['productos' => 'product'])
+            ->only(['create', 'store', 'edit', 'update']);
+
+        Route::patch('productos/{product}/estado', [ProductController::class, 'cambiarEstado'])
+            ->name('productos.estado');
+    });
+
+    // Cualquier usuario autenticado (administrador y vendedor): consulta (al final)
     Route::resource('categorias', CategoryController::class)
-        ->parameters(['categorias' => 'category']);
+        ->parameters(['categorias' => 'category'])
+        ->only(['index', 'show']);
 
     Route::resource('productos', ProductController::class)
         ->parameters(['productos' => 'product'])
-        ->except(['destroy']);
-
-    Route::patch('productos/{product}/estado', [ProductController::class, 'cambiarEstado'])
-        ->name('productos.estado');
+        ->only(['index', 'show']);
 });
