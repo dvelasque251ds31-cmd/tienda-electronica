@@ -2,62 +2,72 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Brand;
+use App\Models\Category;
+use App\Models\Product;
 use Illuminate\Http\Request;
 
 class ProductController extends Controller
 {
-    /**
-     * Display a listing of the resource.
-     */
-    public function index()
+    public function index(Request $request)
     {
-        //
+        $buscar     = trim($request->input('buscar', ''));
+        $categoryId = $request->input('category_id');
+        $brandId    = $request->input('brand_id');
+        $estado     = $request->input('estado', 'activos');
+
+        $productos = Product::query()
+            ->with(['category', 'brand'])
+            ->deCategoria($categoryId)
+            ->deMarca($brandId)
+            ->when($estado === 'activos', fn ($q) => $q->activos())
+            ->when($estado === 'inactivos', fn ($q) => $q->where('is_active', false))
+            ->when($buscar, function ($q, $buscar) {
+                $q->where(function ($q) use ($buscar) {
+                    $q->where('name', 'ilike', "%$buscar%")
+                      ->orWhere('sku', 'ilike', "%$buscar%")
+                      ->orWhere('model', 'ilike', "%$buscar%");
+                });
+            })
+            ->orderBy('name')
+            ->paginate(10)
+            ->withQueryString();
+
+        $categorias = Category::orderBy('name')->get();
+        $marcas     = Brand::orderBy('name')->get();
+
+        return view('productos.index', compact(
+            'productos', 'categorias', 'marcas',
+            'buscar', 'categoryId', 'brandId', 'estado'
+        ));
     }
 
-    /**
-     * Show the form for creating a new resource.
-     */
     public function create()
     {
         //
     }
 
-    /**
-     * Store a newly created resource in storage.
-     */
     public function store(Request $request)
     {
         //
     }
 
-    /**
-     * Display the specified resource.
-     */
-    public function show(string $id)
+    public function show(Product $product)
     {
         //
     }
 
-    /**
-     * Show the form for editing the specified resource.
-     */
-    public function edit(string $id)
+    public function edit(Product $product)
     {
         //
     }
 
-    /**
-     * Update the specified resource in storage.
-     */
-    public function update(Request $request, string $id)
+    public function update(Request $request, Product $product)
     {
         //
     }
 
-    /**
-     * Remove the specified resource from storage.
-     */
-    public function destroy(string $id)
+    public function cambiarEstado(Product $product)
     {
         //
     }
