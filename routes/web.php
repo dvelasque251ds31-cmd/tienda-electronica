@@ -3,6 +3,7 @@
 use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\SesionController;
+use App\Http\Controllers\UsuarioController;
 use Illuminate\Support\Facades\Route;
 
 // Solo para quien NO ha iniciado sesión
@@ -20,7 +21,7 @@ Route::middleware('auth')->group(function () {
     Route::post('/logout', [SesionController::class, 'destroy'])
         ->name('logout');
 
-    // Solo administrador: gestión de categorías y administración de productos
+    // Solo administrador: gestión de categorías, productos y usuarios
     Route::middleware('rol:administrador')->group(function () {
         Route::resource('categorias', CategoryController::class)
             ->parameters(['categorias' => 'category'])
@@ -32,6 +33,10 @@ Route::middleware('auth')->group(function () {
 
         Route::patch('productos/{product}/estado', [ProductController::class, 'cambiarEstado'])
             ->name('productos.estado');
+
+        Route::resource('usuarios', UsuarioController::class)
+            ->parameters(['usuarios' => 'usuario'])
+            ->except(['show']);
     });
 
     // Cualquier usuario autenticado (administrador y vendedor): consulta (al final)

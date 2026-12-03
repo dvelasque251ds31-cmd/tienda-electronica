@@ -75,6 +75,9 @@
                     <li><a href="#">Marcas</a></li>
                     <li><a href="{{ route('productos.index') }}">Productos</a></li>
                     <li><a href="#">Ventas</a></li>
+                    @if (auth()->user()->tieneRol('administrador'))
+                        <li><a href="{{ route('usuarios.index') }}">Usuarios</a></li>
+                    @endif
                 </ul>
                 <ul>
                     <li>

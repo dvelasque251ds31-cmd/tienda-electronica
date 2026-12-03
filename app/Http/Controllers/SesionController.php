@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
@@ -14,17 +15,25 @@ class SesionController extends Controller
 
     public function store(Request $request)
     {
-        $credenciales = $request->validate([
+        $datos = $request->validate([
             'email'    => ['required', 'string'],
             'password' => ['required'],
         ], [
-            'email.required'    => 'Escribe tu usuario o correo electrónico.',
+            'email.required'    => 'Escribe tu nombre, usuario o correo electrónico.',
             'password.required' => 'Escribe tu contraseña.',
         ]);
 
-        if (! Auth::attempt($credenciales, $request->boolean('recordar'))) {
+        $identificador = trim($datos['email']);
+        $recordar      = $request->boolean('recordar');
+
+        // Busca al usuario por email exacto o por nombre (sin importar mayúsculas/minúsculas)
+        $usuario = User::where('email', $identificador)
+            ->orWhere('name', 'ilike', $identificador)
+            ->first();
+
+        if (! $usuario || ! Auth::attempt(['email' => $usuario->email, 'password' => $datos['password']], $recordar)) {
             return back()
-                ->withErrors(['email' => 'Usuario/correo o contraseña incorrectos.'])
+                ->withErrors(['email' => 'Nombre/correo o contraseña incorrectos.'])
                 ->onlyInput('email');
         }
 
