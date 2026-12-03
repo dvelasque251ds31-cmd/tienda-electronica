@@ -3,6 +3,7 @@
 use App\Http\Controllers\BrandController;
 use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\ProductController;
+use App\Http\Controllers\SaleController;
 use App\Http\Controllers\SesionController;
 use App\Http\Controllers\UsuarioController;
 use Illuminate\Support\Facades\Route;
@@ -22,7 +23,7 @@ Route::middleware('auth')->group(function () {
     Route::post('/logout', [SesionController::class, 'destroy'])
         ->name('logout');
 
-    // Solo administrador: gestión de categorías, marcas, productos y usuarios
+    // Solo administrador: gestión de catálogo, usuarios y anulación de ventas
     Route::middleware('rol:administrador')->group(function () {
         Route::resource('categorias', CategoryController::class)
             ->parameters(['categorias' => 'category'])
@@ -39,12 +40,19 @@ Route::middleware('auth')->group(function () {
         Route::patch('productos/{product}/estado', [ProductController::class, 'cambiarEstado'])
             ->name('productos.estado');
 
+        Route::patch('ventas/{sale}/anular', [SaleController::class, 'anular'])
+            ->name('ventas.anular');
+
         Route::resource('usuarios', UsuarioController::class)
             ->parameters(['usuarios' => 'usuario'])
             ->except(['show']);
     });
 
-    // Cualquier usuario autenticado (administrador y vendedor): consulta (al final)
+    // Administrador y vendedor: consulta y registro de ventas
+    Route::resource('ventas', SaleController::class)
+        ->parameters(['ventas' => 'sale'])
+        ->only(['index', 'create', 'store', 'show']);
+
     Route::resource('categorias', CategoryController::class)
         ->parameters(['categorias' => 'category'])
         ->only(['index', 'show']);

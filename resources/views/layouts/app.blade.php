@@ -74,7 +74,7 @@
                     <li><a href="{{ route('categorias.index') }}">Categorías</a></li>
                     <li><a href="{{ route('marcas.index') }}">Marcas</a></li>
                     <li><a href="{{ route('productos.index') }}">Productos</a></li>
-                    <li><a href="#">Ventas</a></li>
+                    <li><a href="{{ route('ventas.index') }}">Ventas</a></li>
                     @if (auth()->user()->tieneRol('administrador'))
                         <li><a href="{{ route('usuarios.index') }}">Usuarios</a></li>
                     @endif
