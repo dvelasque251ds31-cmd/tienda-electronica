@@ -62,6 +62,16 @@
 
     <div class="acciones">
         <a href="{{ route('productos.edit', $product) }}" role="button">Editar</a>
+
+        <form method="POST" action="{{ route('productos.estado', $product) }}"
+              onsubmit="return confirm('¿Cambiar el estado de disponibilidad de este producto?')">
+            @csrf
+            @method('PATCH')
+            <button type="submit" class="secondary">
+                {{ $product->is_active ? 'Desactivar' : 'Activar' }}
+            </button>
+        </form>
+
         <a href="{{ route('productos.index') }}">Volver al catálogo</a>
     </div>
 @endsection

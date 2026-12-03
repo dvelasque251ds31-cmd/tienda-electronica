@@ -94,6 +94,17 @@ class ProductController extends Controller
 
     public function cambiarEstado(Product $product)
     {
-        //
+        $product->update(['is_active' => ! $product->is_active]);
+
+        if ($product->is_active) {
+            return back()->with('ok', 'Producto activado nuevamente para la venta.');
+        }
+
+        $aviso = 'Producto desactivado: ya no aparecerá disponible en el catálogo activo.';
+        if ($product->stock > 0) {
+            $aviso .= " Aún conserva {$product->stock} unidades en inventario.";
+        }
+
+        return back()->with('ok', $aviso);
     }
 }
