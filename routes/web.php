@@ -5,20 +5,28 @@ use App\Http\Controllers\ProductController;
 use App\Http\Controllers\SesionController;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/login', [SesionController::class, 'create'])->name('login');
-Route::post('/login', [SesionController::class, 'store'])->name('login.store');
-Route::post('/logout', [SesionController::class, 'destroy'])->name('logout');
+// Solo para quien NO ha iniciado sesión
+Route::middleware('guest')->group(function () {
+    Route::get('/login', [SesionController::class, 'create'])
+        ->name('login');
+    Route::post('/login', [SesionController::class, 'store'])
+        ->middleware('throttle:5,1')
+        ->name('login.store');
+});
 
-Route::get('/', function () {
-    return view('inicio');
-})->name('inicio');
+// Solo para quien SÍ inició sesión
+Route::middleware('auth')->group(function () {
+    Route::get('/', fn () => view('inicio'))->name('inicio');
+    Route::post('/logout', [SesionController::class, 'destroy'])
+        ->name('logout');
 
-Route::resource('categorias', CategoryController::class)
-    ->parameters(['categorias' => 'category']);
+    Route::resource('categorias', CategoryController::class)
+        ->parameters(['categorias' => 'category']);
 
-Route::resource('productos', ProductController::class)
-    ->parameters(['productos' => 'product'])
-    ->except(['destroy']);
+    Route::resource('productos', ProductController::class)
+        ->parameters(['productos' => 'product'])
+        ->except(['destroy']);
 
-Route::patch('productos/{product}/estado', [ProductController::class, 'cambiarEstado'])
-    ->name('productos.estado');
+    Route::patch('productos/{product}/estado', [ProductController::class, 'cambiarEstado'])
+        ->name('productos.estado');
+});
