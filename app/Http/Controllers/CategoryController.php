@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\StoreCategoryRequest;
 use App\Models\Category;
 use Illuminate\Http\Request;
 
@@ -29,12 +30,17 @@ class CategoryController extends Controller
 
     public function create()
     {
-        //
+        return view('categorias.create', [
+            'category' => new Category(),
+        ]);
     }
 
-    public function store(Request $request)
+    public function store(StoreCategoryRequest $request)
     {
-        //
+        Category::create($request->validated());
+
+        return redirect()->route('categorias.index')
+            ->with('ok', 'Categoría registrada correctamente.');
     }
 
     public function show(Category $category)
