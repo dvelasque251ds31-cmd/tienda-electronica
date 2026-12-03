@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\StoreProductRequest;
 use App\Models\Brand;
 use App\Models\Category;
 use App\Models\Product;
@@ -44,12 +45,19 @@ class ProductController extends Controller
 
     public function create()
     {
-        //
+        return view('productos.create', [
+            'product'    => new Product(),
+            'categorias' => Category::where('is_active', true)->orderBy('name')->get(),
+            'marcas'     => Brand::where('is_active', true)->orderBy('name')->get(),
+        ]);
     }
 
-    public function store(Request $request)
+    public function store(StoreProductRequest $request)
     {
-        //
+        Product::create($request->validated());
+
+        return redirect()->route('productos.index')
+            ->with('ok', 'Producto registrado correctamente.');
     }
 
     public function show(Product $product)
