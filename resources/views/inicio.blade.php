@@ -17,7 +17,7 @@
         <article>
             <header><strong>Productos</strong></header>
             <p>Consulta el catálogo, precios de venta y niveles de stock.</p>
-            <footer><a href="#" role="button" class="secondary">Próximamente</a></footer>
+            <footer><a href="{{ route('productos.index') }}" role="button">Ir a productos</a>
         </article>
     </div>
 @endsection
