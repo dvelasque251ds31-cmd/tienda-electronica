@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\BrandController;
 use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\SesionController;
@@ -21,10 +22,14 @@ Route::middleware('auth')->group(function () {
     Route::post('/logout', [SesionController::class, 'destroy'])
         ->name('logout');
 
-    // Solo administrador: gestión de categorías, productos y usuarios
+    // Solo administrador: gestión de categorías, marcas, productos y usuarios
     Route::middleware('rol:administrador')->group(function () {
         Route::resource('categorias', CategoryController::class)
             ->parameters(['categorias' => 'category'])
+            ->except(['index', 'show']);
+
+        Route::resource('marcas', BrandController::class)
+            ->parameters(['marcas' => 'brand'])
             ->except(['index', 'show']);
 
         Route::resource('productos', ProductController::class)
@@ -42,6 +47,10 @@ Route::middleware('auth')->group(function () {
     // Cualquier usuario autenticado (administrador y vendedor): consulta (al final)
     Route::resource('categorias', CategoryController::class)
         ->parameters(['categorias' => 'category'])
+        ->only(['index', 'show']);
+
+    Route::resource('marcas', BrandController::class)
+        ->parameters(['marcas' => 'brand'])
         ->only(['index', 'show']);
 
     Route::resource('productos', ProductController::class)
