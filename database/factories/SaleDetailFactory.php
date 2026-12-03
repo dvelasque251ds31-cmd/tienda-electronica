@@ -1,28 +1,59 @@
 <?php
 
-namespace Database\Factories;
+namespace App\Http\Controllers;
 
-use App\Models\Product;
-use App\Models\Sale;
-use App\Models\SaleDetail;
-use Illuminate\Database\Eloquent\Factories\Factory;
+use App\Models\Category;
+use Illuminate\Http\Request;
 
-/**
- * @extends Factory<SaleDetail>
- */
-class SaleDetailFactory extends Factory
+class CategoryController extends Controller
 {
-    public function definition(): array
+    public function index(Request $request)
     {
-        $qty = fake()->numberBetween(1, 3);
-        $price = fake()->randomFloat(2, 40, 1500);
+        $buscar = trim($request->input('buscar', ''));
 
-        return [
-            'sale_id' => Sale::factory(),
-            'product_id' => Product::factory(),
-            'quantity' => $qty,
-            'unit_price' => $price,
-            'subtotal' => round($qty * $price, 2),
-        ];
+        $categorias = Category::query()
+            ->when($buscar, function ($q, $buscar) {
+                $q->where(function ($q) use ($buscar) {
+                    $q->where('name', 'ilike', "%$buscar%")
+                      ->orWhere('slug', 'ilike', "%$buscar%")
+                      ->orWhere('description', 'ilike', "%$buscar%");
+                });
+            })
+            ->withCount('products')
+            ->orderBy('name')
+            ->paginate(10)
+            ->withQueryString();
+
+        return view('categorias.index', compact('categorias', 'buscar'));
+    }
+
+    public function create()
+    {
+        //
+    }
+
+    public function store(Request $request)
+    {
+        //
+    }
+
+    public function show(Category $category)
+    {
+        //
+    }
+
+    public function edit(Category $category)
+    {
+        //
+    }
+
+    public function update(Request $request, Category $category)
+    {
+        //
+    }
+
+    public function destroy(Category $category)
+    {
+        //
     }
 }
